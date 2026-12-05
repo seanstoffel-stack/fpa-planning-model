@@ -1,0 +1,41 @@
+{{define "compare"}}
+{{template "open" .}}
+<h1>Compare versions</h1>
+<p class="lede">Side by side, the way a forecast sits next to a budget. Variance is version B minus version A.</p>
+<form method="get" action="/compare" class="inline">
+  <label class="field">Version A
+    <select name="a">
+      {{range .Versions}}<option value="{{.ID}}" {{if $.Compare}}{{if eq .ID $.Compare.A.ID}}selected{{end}}{{end}}>{{.Name}}</option>{{end}}
+    </select>
+  </label>
+  <label class="field">Version B
+    <select name="b">
+      {{range .Versions}}<option value="{{.ID}}" {{if $.Compare}}{{if eq .ID $.Compare.B.ID}}selected{{end}}{{end}}>{{.Name}}</option>{{end}}
+    </select>
+  </label>
+  <button class="btn" type="submit">Compare</button>
+</form>
+{{if .Compare}}
+<h2>{{.Compare.A.Name}} vs {{.Compare.B.Name}}</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Metric</th><th class="num">{{.Compare.A.Name}}</th><th class="num">{{.Compare.B.Name}}</th><th class="num">Difference (B less A)</th></tr>
+    </thead>
+    <tbody>
+      {{range .Compare.Rows}}
+      <tr>
+        <td>{{.Label}}</td>
+        <td class="num">{{.A}}</td>
+        <td class="num">{{.B}}</td>
+        <td class="num">{{.Delta}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{else}}
+<p class="footnote" style="margin-top:1rem">Save at least two versions on the Scenario page, then pick them here. The working plan is included in the list.</p>
+{{end}}
+{{template "close" .}}
+{{end}}

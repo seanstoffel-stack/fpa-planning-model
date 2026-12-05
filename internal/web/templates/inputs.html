@@ -1,0 +1,110 @@
+{{define "inputs"}}
+{{template "open" .}}
+<h1>Inputs</h1>
+<p class="lede">These are the planning assumptions you can change. List prices are read-only. FOB cost is not typed in: it is worked back from the big-box target gross margin.</p>
+<div id="live">{{template "live" .}}</div>
+<form class="stack" method="post" action="/inputs" hx-post="/inputs" hx-target="#live" hx-swap="innerHTML" hx-trigger="change delay:250ms, submit">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <fieldset>
+    <legend>1. Scenario and landed-cost drivers</legend>
+    <div class="inline" style="margin-bottom:0.6rem">
+      <label class="choice"><input type="radio" name="source" value="China" {{if eq .R.In.Source "China"}}checked{{end}}> China</label>
+      <label class="choice"><input type="radio" name="source" value="Korea" {{if eq .R.In.Source "Korea"}}checked{{end}}> Korea</label>
+    </div>
+    <div class="fields">
+      <label class="field">China tariff (%)<input name="tariff_pct" value="{{pctIn .R.In.Tariff}}"></label>
+      <label class="field">Korea factory premium (%)<input name="korea_premium_pct" value="{{pctIn .R.In.KoreaPremium}}"></label>
+      <label class="field">Korea duty (%)<input name="korea_duty_pct" value="{{pctIn .R.In.KoreaDuty}}"></label>
+      <label class="field">One-time setup cost ($)<input name="setup_usd" value="{{f0 .R.In.SetupUSD}}"></label>
+      <label class="field">Setup spread over (years)<input name="setup_years" value="{{f0 .R.In.SetupYears}}"></label>
+      <label class="field">Extra lead time (days)<input name="extra_lead_days" value="{{f0 .R.In.ExtraLeadDays}}"></label>
+      <label class="field">Ocean transit (days)<input name="boat_days" value="{{f0 .R.In.BoatDays}}"></label>
+      <label class="field">Production time (days)<input name="prod_days" value="{{f0 .R.In.ProdDays}}"></label>
+      <label class="field">Vendor deposit (%)<input name="deposit_pct" value="{{pctIn .R.In.DepositPct}}"></label>
+      <label class="field">Freight per unit ($)<input name="freight" value="{{fIn .R.In.FreightUnit}}"></label>
+      <label class="field">Destination fees per unit ($)<input name="dest_fees" value="{{fIn .R.In.DestFees}}"></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Big-box target gross margin (sets FOB cost), growth and returns</legend>
+    <div class="fields">
+      <label class="field">Model A target gross margin (%)<input name="tgm_0" value="{{pctIn (index .R.In.TargetGM 0)}}"></label>
+      <label class="field">Model B target gross margin (%)<input name="tgm_1" value="{{pctIn (index .R.In.TargetGM 1)}}"></label>
+      <label class="field">Model C target gross margin (%)<input name="tgm_2" value="{{pctIn (index .R.In.TargetGM 2)}}"></label>
+      <label class="field">FY2028 unit growth (%)<input name="growth_pct_0" value="{{pctIn (index .R.In.HwGrowth 0)}}"></label>
+      <label class="field">FY2029 unit growth (%)<input name="growth_pct_1" value="{{pctIn (index .R.In.HwGrowth 1)}}"></label>
+      <label class="field">US online retailer share (%)<input name="online_share_pct" value="{{pctIn .R.In.OnlineShare}}"></label>
+      <label class="field">Fill rate when supply is short (%)<input name="fill_pct" value="{{pctIn .R.In.FillRate}}"></label>
+      <label class="field">Simple return rate (%)<input name="simple_ret_pct" value="{{pctIn .R.In.SimpleRetRate}}"></label>
+      <label class="field">Simple return cost per unit ($)<input name="simple_ret_cost" value="{{fIn .R.In.SimpleRetCost}}"></label>
+      <label class="field">Defect return rate (%)<input name="defect_ret_pct" value="{{pctIn .R.In.DefectRetRate}}"></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Sales rep forecast as a percent of planned orders (normal and short-supply months)</legend>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Sales rep</th><th class="num">Normal months (%)</th><th class="num">Short-supply months (%)</th></tr></thead>
+        <tbody>
+          {{range $i, $c := .R.In.Channels}}
+          <tr>
+            <td>{{$c.Rep}}<div class="footnote">{{$c.Name}}</div></td>
+            <td class="num"><input name="fc_n_{{$i}}" value="{{pctIn $c.ForecastNormal}}"></td>
+            <td class="num"><input name="fc_c_{{$i}}" value="{{pctIn $c.ForecastConstrained}}"></td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Subscription customers, contract values and rates</legend>
+    <div class="fields">
+      <label class="field">Commit rate per core-hour ($)<input name="commit_rate" value="{{fIn .R.In.CommitRate}}"></label>
+      <label class="field">Overage rate multiplier<input name="overage_mult" value="{{fIn .R.In.OverageMult}}"></label>
+      <label class="field">Utilization (%)<input name="utilization_pct" value="{{pctIn .R.In.Utilization}}"></label>
+      <label class="field">Implementation fee (% of new contracts)<input name="impl_fee_pct" value="{{pctIn .R.In.ImplFeePct}}"></label>
+      <label class="field">Implementation cost (% of fee)<input name="impl_cogs_pct" value="{{pctIn .R.In.ImplCogsPct}}"></label>
+      <label class="field">Cloud cost per hour ($)<input name="cloud_cogs" value="{{fIn .R.In.CloudCogsHr}}"></label>
+    </div>
+    <div class="table-wrap" style="margin-top:0.7rem">
+      <table>
+        <thead><tr><th>Deal-size band</th><th class="num">Average contract value ($)</th><th class="num">Opening customers</th><th class="num">New customers FY2027</th><th class="num">New customers FY2028</th><th class="num">New customers FY2029</th></tr></thead>
+        <tbody>
+          {{range $i, $s := .R.In.Segments}}
+          <tr>
+            <td>{{$s.Name}}</td>
+            <td class="num"><input name="acv_{{$i}}" value="{{f0 $s.MidACV}}"></td>
+            <td class="num"><input name="open_logos_{{$i}}" value="{{f0 $s.OpeningLogos}}"></td>
+            <td class="num"><input name="new_logos_{{$i}}_0" value="{{f0 (index $s.NewLogos 0)}}"></td>
+            <td class="num"><input name="new_logos_{{$i}}_1" value="{{f0 (index $s.NewLogos 1)}}"></td>
+            <td class="num"><input name="new_logos_{{$i}}_2" value="{{f0 (index $s.NewLogos 2)}}"></td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap" style="margin-top:0.7rem">
+      <table>
+        <thead><tr><th>Year</th><th class="num">Expansion (%)</th><th class="num">Contraction (%)</th><th class="num">Churn (%)</th></tr></thead>
+        <tbody>
+          {{range $i, $rt := .R.In.Rates}}{{if lt $i 3}}
+          <tr>
+            <td>{{if eq $i 0}}FY2027{{else if eq $i 1}}FY2028{{else}}FY2029{{end}}</td>
+            <td class="num"><input name="exp_pct_{{$i}}" value="{{pctIn $rt.Expansion}}"></td>
+            <td class="num"><input name="con_pct_{{$i}}" value="{{pctIn $rt.Contraction}}"></td>
+            <td class="num"><input name="churn_pct_{{$i}}" value="{{pctIn $rt.Churn}}"></td>
+          </tr>
+          {{end}}{{end}}
+        </tbody>
+      </table>
+    </div>
+  </fieldset>
+  <button class="btn" type="submit">Recalculate</button>
+</form>
+<form method="post" action="/inputs/reset" style="margin-top:0.6rem">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <button class="btn secondary" type="submit">Reset to default assumptions</button>
+</form>
+{{template "close" .}}
+{{end}}

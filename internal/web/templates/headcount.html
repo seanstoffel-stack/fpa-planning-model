@@ -1,0 +1,51 @@
+{{define "headcount"}}
+{{template "open" .}}
+<h1>Headcount</h1>
+<p class="lede">Current roster at 1 Jan 2027, plus planned-hire seats sized by bookings, ARR, units, revenue, and non-G&amp;A headcount. Headcount does not fall. Salaries are MOCK local-currency amounts.</p>
+<div class="kpis">
+  <div class="kpi"><div class="label">Roster</div><div class="value">{{num .R.StartHC}}</div><div class="hint">current employees</div></div>
+  {{range .R.Years}}
+  <div class="kpi"><div class="label">{{.Label}} ending</div><div class="value">{{num .Headcount}}</div><div class="hint">including planned hires</div></div>
+  {{end}}
+</div>
+<h2>By department</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Department</th><th>Driver</th><th>Region</th><th class="num">Roster</th><th class="num">FY2027</th><th class="num">FY2028</th><th class="num">FY2029</th><th class="num">Loaded cost per head ($)</th></tr></thead>
+    <tbody>
+      {{range .R.Depts}}
+      <tr>
+        <td>{{.Name}}<div class="footnote">{{.Group}}</div></td>
+        <td>{{driver .Key}}</td>
+        <td>{{.Region}}</td>
+        <td class="num">{{num .StartHC}}</td>
+        {{range .HCEnd}}<td class="num">{{num .}}</td>{{end}}
+        <td class="num">{{money .AvgLoaded}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+<h2>Roster</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Department</th><th>Role</th><th>Location</th><th class="num">Salary (local currency)</th><th class="num">Loaded cost (USD)</th></tr></thead>
+    <tbody>
+      {{range .R.Roster}}
+      <tr><td>{{.DeptName}}</td><td>{{.Role}}</td><td>{{.Location}}</td><td class="num">{{num .SalaryLocal}}</td><td class="num">{{money .LoadedUSD}}</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+<h2>Company, by month in FY2027</h2>
+<div class="table-wrap">
+  <table class="tri">
+    <thead><tr><th class="sticky"> </th>{{range $i, $m := .R.Months}}{{if lt $i 12}}<th class="num">{{$m.Label}}</th>{{end}}{{end}}</tr></thead>
+    <tbody>
+      <tr><td class="sticky">Headcount</td>{{range $i, $m := .R.Months}}{{if lt $i 12}}<td class="num">{{num $m.Headcount}}</td>{{end}}{{end}}</tr>
+      <tr><td class="sticky">Planned hires</td>{{range $i, $m := .R.Months}}{{if lt $i 12}}<td class="num">{{num $m.Hires}}</td>{{end}}{{end}}</tr>
+    </tbody>
+  </table>
+</div>
+{{template "close" .}}
+{{end}}

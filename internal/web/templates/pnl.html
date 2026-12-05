@@ -1,0 +1,48 @@
+{{define "pnl"}}
+{{template "open" .}}
+<h1>Full P&amp;L</h1>
+<p class="lede">Revenue through EBITDA and EBIT for FY2027–FY2029. D&amp;A is below EBITDA. Revenue is split into hardware, subscriptions and implementation services. All figures are MOCK data.</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Line</th>{{range .R.Years}}<th class="num">{{.Label}}</th>{{end}}</tr></thead>
+    <tbody>
+      <tr><td>Hardware sell-in</td>{{range .R.Years}}<td class="num">{{money .HardwareRev}}</td>{{end}}</tr>
+      <tr><td>Software committed</td>{{range .R.Years}}<td class="num">{{money .CommitRev}}</td>{{end}}</tr>
+      <tr><td>Software overage</td>{{range .R.Years}}<td class="num">{{money .OverageRev}}</td>{{end}}</tr>
+      <tr><td>Recurring software revenue</td>{{range .R.Years}}<td class="num">{{money .Recurring}}</td>{{end}}</tr>
+      <tr><td>Implementation</td>{{range .R.Years}}<td class="num">{{money .ImplRev}}</td>{{end}}</tr>
+      <tr class="total"><td>Total revenue</td>{{range .R.Years}}<td class="num">{{money .TotalRev}}</td>{{end}}</tr>
+      <tr><td>Recurring to hardware revenue</td>{{range .R.Years}}<td class="num">{{ratio .Ratio}}</td>{{end}}</tr>
+      <tr><td>Hardware COGS (active lane)</td>{{range .R.Years}}<td class="num">{{money .HardwareCOGS}}</td>{{end}}</tr>
+      <tr><td>Hardware returns and warranty</td>{{range .R.Years}}<td class="num">{{money .Returns}}</td>{{end}}</tr>
+      <tr><td>Compute COGS</td>{{range .R.Years}}<td class="num">{{money .ComputeCOGS}}</td>{{end}}</tr>
+      <tr><td>Implementation COGS</td>{{range .R.Years}}<td class="num">{{money .ImplCOGS}}</td>{{end}}</tr>
+      <tr class="total"><td>Total COGS</td>{{range .R.Years}}<td class="num">{{money .TotalCOGS}}</td>{{end}}</tr>
+      <tr class="total"><td>Gross profit</td>{{range .R.Years}}<td class="num">{{money .TotalGP}}</td>{{end}}</tr>
+      <tr><td>Gross margin</td>{{range .R.Years}}<td class="num">{{pct1 .TotalGM}}</td>{{end}}</tr>
+      {{range .R.OpexByLine}}
+      <tr><td>Opex — {{.Key}}</td>{{range .Opex}}<td class="num">{{money .}}</td>{{end}}</tr>
+      {{end}}
+      <tr class="total"><td>Operating expenses</td>{{range .R.Years}}<td class="num">{{money .Opex}}</td>{{end}}</tr>
+      <tr class="total"><td>EBITDA</td>{{range .R.Years}}<td class="num">{{money .EBITDA}}</td>{{end}}</tr>
+      <tr><td>EBITDA margin</td>{{range .R.Years}}<td class="num">{{pct1 .EBITDAMargin}}</td>{{end}}</tr>
+      <tr><td>Depreciation and amortization</td>{{range .R.Years}}<td class="num">{{money .DA}}</td>{{end}}</tr>
+      <tr class="total"><td>EBIT</td>{{range .R.Years}}<td class="num">{{money .EBIT}}</td>{{end}}</tr>
+      <tr><td>EBIT margin</td>{{range .R.Years}}<td class="num">{{pct1 .EBITMargin}}</td>{{end}}</tr>
+    </tbody>
+  </table>
+</div>
+<h2>Headcount by department group</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Group</th><th class="num">FY2027</th><th class="num">FY2028</th><th class="num">FY2029</th></tr></thead>
+    <tbody>
+      {{range .R.OpexByGroup}}
+      <tr><td>{{.Key}}</td>{{range .HC}}<td class="num">{{num .}}</td>{{end}}</tr>
+      {{end}}
+      <tr class="total"><td>Total</td>{{range .R.Years}}<td class="num">{{num .Headcount}}</td>{{end}}</tr>
+    </tbody>
+  </table>
+</div>
+{{template "close" .}}
+{{end}}

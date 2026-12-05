@@ -1,0 +1,36 @@
+{{define "dashboard"}}
+{{template "open" .}}
+<h1>Dashboard</h1>
+<p class="lede">FY2027–FY2029 plan for a mock combined company: hardware, subscriptions, and implementation services. Active sourcing lane: {{.R.In.Source}}.</p>
+<div class="kpis">
+  <div class="kpi"><div class="label">FY2027 revenue</div><div class="value">{{money (index .R.Years 0).TotalRev}}</div><div class="hint">FY2029 {{money (index .R.Years 2).TotalRev}}</div></div>
+  <div class="kpi"><div class="label">Recurring to hardware revenue</div><div class="value">{{ratio (index .R.Years 2).Ratio}}</div><div class="hint">FY2029 recurring software vs hardware</div></div>
+  <div class="kpi"><div class="label">FY2027 gross margin</div><div class="value">{{pct1 (index .R.Years 0).TotalGM}}</div><div class="hint">after returns and warranty</div></div>
+  <div class="kpi"><div class="label">FY2027 EBITDA</div><div class="value">{{money (index .R.Years 0).EBITDA}}</div><div class="hint">margin {{pct1 (index .R.Years 0).EBITDAMargin}}</div></div>
+  <div class="kpi"><div class="label">Headcount</div><div class="value">{{num .R.StartHC}} → {{num (index .R.Years 2).Headcount}}</div><div class="hint">roster to FY2029, including planned hires</div></div>
+  <div class="kpi"><div class="label">Ending ARR</div><div class="value">{{money (index .R.Years 2).EndARR}}</div><div class="hint">FY2027 {{money (index .R.Years 0).EndARR}} · NRR {{pct0 (index .R.Years 0).NRR}} · 3-year CAGR {{pct1 .R.CAGR}}</div></div>
+  <div class="kpi"><div class="label">Breakeven tariff</div><div class="value">{{pct2 .R.BreakevenFull}}</div><div class="hint">excluding setup {{pct2 .R.BreakevenEx}}</div></div>
+  <div class="kpi"><div class="label">Checks</div><div class="value">{{.TiesPass}} / {{.TiesTotal}}</div><div class="hint">{{if .R.Master}}All checks pass{{else}}Some checks are off{{end}}</div></div>
+</div>
+<h2>Three-year P&amp;L</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Line</th>{{range .R.Years}}<th class="num">{{.Label}}</th>{{end}}</tr></thead>
+    <tbody>
+      <tr><td>Hardware revenue</td>{{range .R.Years}}<td class="num">{{money .HardwareRev}}</td>{{end}}</tr>
+      <tr><td>Recurring software revenue</td>{{range .R.Years}}<td class="num">{{money .Recurring}}</td>{{end}}</tr>
+      <tr><td>Implementation</td>{{range .R.Years}}<td class="num">{{money .ImplRev}}</td>{{end}}</tr>
+      <tr class="total"><td>Revenue</td>{{range .R.Years}}<td class="num">{{money .TotalRev}}</td>{{end}}</tr>
+      <tr><td>Gross profit</td>{{range .R.Years}}<td class="num">{{money .TotalGP}}</td>{{end}}</tr>
+      <tr><td>Gross margin</td>{{range .R.Years}}<td class="num">{{pct1 .TotalGM}}</td>{{end}}</tr>
+      <tr><td>Operating expenses</td>{{range .R.Years}}<td class="num">{{money .Opex}}</td>{{end}}</tr>
+      <tr class="total"><td>EBITDA</td>{{range .R.Years}}<td class="num">{{money .EBITDA}}</td>{{end}}</tr>
+      <tr><td>EBITDA margin</td>{{range .R.Years}}<td class="num">{{pct1 .EBITDAMargin}}</td>{{end}}</tr>
+      <tr><td>Headcount, year end</td>{{range .R.Years}}<td class="num">{{num .Headcount}}</td>{{end}}</tr>
+      <tr><td>Ending ARR</td>{{range .R.Years}}<td class="num">{{money .EndARR}}</td>{{end}}</tr>
+    </tbody>
+  </table>
+</div>
+<p class="footnote">Hardware FY2028 and FY2029 grow units {{pct0 (index .R.In.HwGrowth 0)}} and {{pct0 (index .R.In.HwGrowth 1)}}, with a flat net selling price. Toggle China or Korea on Scenario; EBITDA follows the lane.</p>
+{{template "close" .}}
+{{end}}

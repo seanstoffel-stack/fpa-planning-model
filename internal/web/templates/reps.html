@@ -1,0 +1,41 @@
+{{define "reps"}}
+{{template "open" .}}
+<h1>Rep P&amp;L</h1>
+<p class="lede">The Online US and Big Box US reps roll up to the Americas Sales VP; the EU distributor and UK / Other reps roll up to the EMEA Sales VP. Controllable margin is sell-in revenue less COGS, simple returns, enablement, commissions and co-op marketing. Defect and warranty cost sits below that line, with Operations.</p>
+<h2>Sales VPs</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Sales VP</th><th class="num">Units</th><th class="num">Revenue</th><th class="num">Gross margin</th><th class="num">Controllable margin</th><th class="num">Defect cost (Operations)</th><th class="num">Full contribution</th></tr></thead>
+    <tbody>
+      {{range .R.VPs}}
+      <tr>
+        <td>{{.Name}}</td><td class="num">{{num .Allocated}}</td><td class="num">{{money .Revenue}}</td><td class="num">{{pct3 .GM}}</td>
+        <td class="num">{{money .Controllable}}</td><td class="num">{{money .DefectOps}}</td><td class="num">{{money .Contribution}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+<h2>By rep</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Rep</th><th>Channel</th><th class="num">Allocated units</th><th class="num">Fill rate</th><th class="num">Revenue</th><th class="num">Controllable margin</th><th class="num">Defect cost (Operations)</th><th class="num">Full contribution</th></tr></thead>
+    <tbody>
+      {{range .R.Reps}}
+      <tr>
+        <td>{{.Rep}}<div class="footnote">{{.VP}}</div></td>
+        <td>{{.Channel}}</td>
+        <td class="num">{{num .Allocated}}</td>
+        <td class="num">{{pct0 .Fill}}</td>
+        <td class="num">{{money .Revenue}}</td>
+        <td class="num">{{money .Controllable}}</td>
+        <td class="num">{{money .DefectOps}}</td>
+        <td class="num">{{money .Contribution}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+<p class="footnote">Sell-through in this model is customer planned units. Sell-in is allocated units. A positive gap is inventory sitting at the account. Simple returns (2.5% of units, at $35 each) are charged to the rep. Defect cost is not.</p>
+{{template "close" .}}
+{{end}}

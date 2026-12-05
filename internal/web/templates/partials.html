@@ -1,0 +1,73 @@
+{{define "head"}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} · FP&amp;A Planning Model</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/htmx.min.js"></script>
+{{end}}
+
+{{define "banner"}}
+<div class="banner">{{.Disclaimer}}</div>
+{{end}}
+
+{{define "nav"}}
+<aside class="nav">
+  <a class="brand" href="/">FP&amp;A Planning Model</a>
+  <p class="brand-sub">China vs Korea sourcing and ARR cohorts</p>
+  <a class="item{{if eq .Page "dashboard"}} on{{end}}" href="/">Dashboard</a>
+  <a class="item{{if eq .Page "inputs"}} on{{end}}" href="/inputs">Inputs</a>
+  <a class="item{{if eq .Page "scenario"}} on{{end}}" href="/scenario">Scenario</a>
+  <a class="item{{if eq .Page "hardware"}} on{{end}}" href="/hardware">Hardware</a>
+  <a class="item{{if eq .Page "cash"}} on{{end}}" href="/cash">Cash</a>
+  <a class="item{{if eq .Page "reps"}} on{{end}}" href="/reps">Rep P&amp;L</a>
+  <a class="item{{if eq .Page "subscriptions"}} on{{end}}" href="/subscriptions">Subscriptions</a>
+  <a class="item{{if eq .Page "departments"}} on{{end}}" href="/departments">Departments</a>
+  <a class="item{{if eq .Page "headcount"}} on{{end}}" href="/headcount">Headcount</a>
+  <a class="item{{if eq .Page "opex"}} on{{end}}" href="/opex">Opex</a>
+  <a class="item{{if eq .Page "pnl"}} on{{end}}" href="/pnl">Full P&amp;L</a>
+  <a class="item{{if eq .Page "monthly"}} on{{end}}" href="/monthly">FY2027 monthly</a>
+  <a class="item{{if eq .Page "checks"}} on{{end}}" href="/checks">Checks</a>
+  <a class="item{{if eq .Page "formulas"}} on{{end}}" href="/formulas">How figures are calculated</a>
+  <a class="item{{if eq .Page "compare"}} on{{end}}" href="/compare">Compare</a>
+  <div class="spacer"></div>
+  {{if .User}}<form class="logout" method="post" action="/logout">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <button type="submit">Sign out {{.User}}</button>
+  </form>{{end}}
+</aside>
+{{end}}
+
+{{define "open"}}
+<!doctype html>
+<html lang="en">
+<head>{{template "head" .}}</head>
+<body>
+{{template "banner" .}}
+<div class="app">
+{{template "nav" .}}
+<main>
+{{if .Notice}}<p class="notice">{{.Notice}}</p>{{end}}
+{{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+{{end}}
+
+{{define "close"}}
+</main>
+</div>
+</body>
+</html>
+{{end}}
+
+{{define "live"}}
+{{if .Notice}}<p class="notice">{{.Notice}}</p>{{end}}
+<div class="kpis">
+  <div class="kpi"><div class="label">Hardware revenue</div><div class="value">{{money .R.Revenue}}</div><div class="hint">{{num .R.AllocatedUnits}} allocated units</div></div>
+  <div class="kpi"><div class="label">China gross margin</div><div class="value">{{pct3 .R.ChinaGM}}</div><div class="hint">at {{pct1 .R.In.Tariff}} tariff</div></div>
+  <div class="kpi"><div class="label">Korea gross margin</div><div class="value">{{pct3 .R.KoreaGM}}</div><div class="hint">setup cost loaded</div></div>
+  <div class="kpi"><div class="label">Breakeven tariff</div><div class="value">{{pct3 .R.BreakevenFull}}</div><div class="hint">excluding setup {{pct3 .R.BreakevenEx}}</div></div>
+  <div class="kpi"><div class="label">Extra-lead cash</div><div class="value">{{money .R.ExtraLeadCash}}</div><div class="hint">setup cash shown separately</div></div>
+  <div class="kpi"><div class="label">FY2027 revenue</div><div class="value">{{money (index .R.Years 0).TotalRev}}</div><div class="hint">recurring to hardware {{ratio (index .R.Years 0).Ratio}}</div></div>
+  <div class="kpi"><div class="label">FY2027 EBITDA</div><div class="value">{{money (index .R.Years 0).EBITDA}}</div><div class="hint">margin {{pct1 (index .R.Years 0).EBITDAMargin}}</div></div>
+  <div class="kpi"><div class="label">Checks</div><div class="value">{{.TiesPass}} / {{.TiesTotal}}</div><div class="hint">{{if .R.Master}}all checks pass{{else}}some checks are off{{end}}</div></div>
+</div>
+{{end}}

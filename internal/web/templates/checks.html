@@ -1,0 +1,22 @@
+{{define "checks"}}
+{{template "open" .}}
+<h1>Checks</h1>
+<p class="lede">{{len .R.Checks}} reconciliations, recomputed from this scenario. A check passes when the two sides differ by at most one cent or one hundredth of a unit. {{if .R.Master}}All checks pass.{{else}}Some checks are off.{{end}}</p>
+<p><span class="pill {{if .R.Master}}ok{{else}}bad{{end}}">{{.TiesPass}} / {{.TiesTotal}}</span></p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>No.</th><th>Area</th><th>Check</th><th>Result</th></tr></thead>
+    <tbody>
+      {{range .R.Checks}}
+      <tr>
+        <td>{{.No}}</td>
+        <td>{{.Area}}</td>
+        <td>{{.Name}}</td>
+        <td>{{if .Pass}}<span class="pill ok">Pass</span>{{else}}<span class="pill bad">Off</span>{{end}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{template "close" .}}
+{{end}}

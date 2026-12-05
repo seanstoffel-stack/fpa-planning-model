@@ -1,0 +1,53 @@
+{{define "scenario-results"}}
+<div class="kpis">
+  <div class="kpi"><div class="label">Booked lane</div><div class="value">{{.R.In.Source}}</div><div class="hint">active gross margin {{pct3 .R.ActiveGM}}</div></div>
+  <div class="kpi"><div class="label">China at this tariff</div><div class="value">{{pct3 .R.ChinaGM}}</div><div class="hint">{{pct1 .R.In.Tariff}} on this allocation</div></div>
+  <div class="kpi"><div class="label">Korea, setup loaded</div><div class="value">{{pct3 .R.KoreaGM}}</div><div class="hint">premium {{pct3 .R.In.KoreaPremium}}</div></div>
+  <div class="kpi"><div class="label">Fully loaded breakeven</div><div class="value">{{pct3 .R.BreakevenFull}}</div><div class="hint">excluding setup {{pct3 .R.BreakevenEx}}</div></div>
+</div>
+<p class="footnote">Switching to Korea lengthens the first-fill lead, so months 10–11 receive less supply and allocated units fall. Subscription ARR does not depend on the hardware lane. China and Korea gross margins below are both computed on the active allocation.</p>
+{{end}}
+
+{{define "scenario"}}
+{{template "open" .}}
+<h1>Scenario</h1>
+<p class="lede">Pick China or Korea to choose the sourcing lane. Save a named copy, then compare two versions.</p>
+<form method="post" action="/scenario" hx-post="/scenario" hx-target="#scenario-results" hx-swap="innerHTML" hx-trigger="change, submit">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <div class="inline">
+    <label class="choice"><input type="radio" name="source" value="China" {{if eq .R.In.Source "China"}}checked{{end}}> China</label>
+    <label class="choice"><input type="radio" name="source" value="Korea" {{if eq .R.In.Source "Korea"}}checked{{end}}> Korea</label>
+    <label class="field">Tariff (%)<input name="tariff_pct" value="{{pctIn .R.In.Tariff}}"></label>
+    <button class="btn" type="submit">Apply</button>
+  </div>
+</form>
+<div id="scenario-results" style="margin-top:0.9rem">{{template "scenario-results" .}}</div>
+<h2>Versions</h2>
+<form method="post" action="/versions" class="inline" style="margin-bottom:0.7rem">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <label class="field">Name<input name="name" required placeholder="Korea first fill"></label>
+  <label class="field">Note<input name="note" placeholder="What changed"></label>
+  <button class="btn" type="submit">Save working plan</button>
+</form>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Version</th><th>Kind</th><th>Updated</th><th></th></tr></thead>
+    <tbody>
+      {{range .Versions}}
+      <tr>
+        <td>{{.Name}}{{if .Note}}<div class="footnote">{{.Note}}</div>{{end}}</td>
+        <td>{{if eq .Kind "working"}}Working plan{{else}}Saved version{{end}}</td>
+        <td>{{when .Updated}}</td>
+        <td>{{if ne .Kind "working"}}<form method="post" action="/versions/load"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="id" value="{{.ID}}"><button class="btn secondary" type="submit">Load</button></form>{{end}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+<form method="get" action="/compare" class="inline" style="margin-top:0.8rem">
+  <label class="field">Version A<select name="a">{{range .Versions}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label>
+  <label class="field">Version B<select name="b">{{range .Versions}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label>
+  <button class="btn" type="submit">Compare</button>
+</form>
+{{template "close" .}}
+{{end}}

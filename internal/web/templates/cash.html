@@ -1,0 +1,52 @@
+{{define "cash"}}
+{{template "open" .}}
+<h1>Cash</h1>
+<p class="lede">Both lanes, every month. A purchase order is placed for that month's planned units at the lane's blended landed cost, excluding setup. {{pct0 .R.In.DepositPct}} is wired with the order. The rest is paid when the bill of lading is due, {{blLag .R.In.ProdDays}} months later. Collections follow allocated sell-in by {{.R.In.CollectLag}} months. Setup cash of {{money .R.In.SetupUSD}} leaves in month 1 on the Korea lane only. The active lane is {{.R.In.Source}}.</p>
+<p class="footnote">Extra-lead cash on the dashboard, {{money .R.ExtraLeadCash}}, is the pipeline gap on the active lane. It is not the sum of this monthly grid. Setup stays out of that figure.</p>
+
+<h2>China {{if eq .R.In.Source "China"}}· active{{end}}</h2>
+<p class="footnote">Blended landed cost, excluding setup, {{price .R.CashChina.UnitCost}} per unit.</p>
+{{template "cash-lane" .R.CashChina}}
+
+<h2>Korea {{if eq .R.In.Source "Korea"}}· active{{end}}</h2>
+<p class="footnote">Blended landed cost, excluding setup, {{price .R.CashKorea.UnitCost}} per unit. The longer first fill changes which units are allocated, so collections differ from China in the constrained months.</p>
+{{template "cash-lane" .R.CashKorea}}
+{{template "close" .}}
+{{end}}
+
+{{define "cash-lane"}}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Month</th>
+        <th class="num">Purchase order units</th>
+        <th class="num">Purchase order value</th>
+        <th class="num">Deposit</th>
+        <th class="num">Bill of lading payment</th>
+        <th class="num">Setup outflow</th>
+        <th class="num">Sell-in</th>
+        <th class="num">Collections</th>
+        <th class="num">Net cash</th>
+        <th class="num">Cumulative</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Months}}
+      <tr>
+        <td>{{.Month}}</td>
+        <td class="num">{{num .POUnits}}</td>
+        <td class="num">{{money .POValue}}</td>
+        <td class="num">{{money .Deposit}}</td>
+        <td class="num">{{money .BL}}</td>
+        <td class="num">{{money .Setup}}</td>
+        <td class="num">{{money .Revenue}}</td>
+        <td class="num">{{money .Collections}}</td>
+        <td class="num">{{money .Net}}</td>
+        <td class="num">{{money .Cumulative}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{end}}

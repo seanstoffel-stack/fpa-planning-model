@@ -1,0 +1,160 @@
+{{define "subscriptions"}}
+{{template "open" .}}
+<h1>Subscriptions</h1>
+<p class="lede">The subscription book starts at {{money (index .R.Years 0).BeginARR}} (opening customers at their average contract value). New customers are phased 20%, 25%, 25% and 30% across the year. Committed revenue is the average of quarter-start and quarter-end ARR, divided by 12. Overage is usage above the commitment, billed at {{printf "%.2f" .R.In.OverageMult}} times the ${{printf "%.2f" .R.In.CommitRate}} core-hour rate, and it is not part of ARR. Portfolio utilization is {{pct0 .R.In.Utilization}}.</p>
+
+<h2>ARR bridge</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Year</th><th class="num">Beginning</th><th class="num">New customers</th><th class="num">Expansion</th><th class="num">Contraction</th><th class="num">Churn</th><th class="num">Ending</th><th class="num">GRR</th><th class="num">NRR</th><th class="num">Logos</th></tr></thead>
+    <tbody>
+      {{range .R.Years}}
+      <tr>
+        <td>{{.Label}}</td><td class="num">{{money .BeginARR}}</td><td class="num">{{money .NewARR}}</td>
+        <td class="num">{{money .Expansion}}</td><td class="num">{{money .Contraction}}</td><td class="num">{{money .Churn}}</td>
+        <td class="num">{{money .EndARR}}</td><td class="num">{{pct0 .GRR}}</td><td class="num">{{pct0 .NRR}}</td><td class="num">{{num .NewLogos}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+
+<h2>Each cohort ties to the bridge</h2>
+<p class="footnote">At each year-end, the opening book plus every signing cohort still inside the window equals the bridge ending ARR. A later row is a new cohort. It is not added into an older row.</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Year-end</th><th class="num">Cohorts + opening book</th><th class="num">Bridge ending ARR</th><th class="num">Difference</th></tr></thead>
+    <tbody>
+      {{range .R.BridgeTie}}
+      <tr>
+        <td>{{.Label}}</td>
+        <td class="num">{{money .FromCohorts}}</td>
+        <td class="num">{{money .Bridge}}</td>
+        <td class="num">{{money (sub .FromCohorts .Bridge)}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+
+<h2>Cohort triangle</h2>
+<p class="footnote">Each row is a signing quarter, Q1 2027 through Q4 2029. Age 0 is the signing quarter. A blank cell is outside the triangle, not a zero. Green is higher. The average row uses only the cells inside the triangle. Q1 2027 age 0 is {{money .R.CohortAge0}} and age 4 is {{money .R.CohortAge4}}.</p>
+<div class="table-wrap">
+  <table class="tri">
+    <thead>
+      <tr>
+        <th class="sticky">Cohort</th>
+        {{range .R.AgeHead}}<th class="num">Age {{.}}</th>{{end}}
+      </tr>
+    </thead>
+    <tbody>
+      {{range .R.Cohorts}}
+      <tr>
+        <td class="sticky">{{.Label}}</td>
+        {{range .ARR}}<td class="num" {{if not .Blank}}style="{{heat .Heat}}"{{end}}>{{if .Blank}}{{else}}{{money .Value}}{{end}}</td>{{end}}
+      </tr>
+      {{end}}
+      <tr class="total">
+        <td class="sticky">Average</td>
+        {{range $.R.ARRAvg}}<td class="num">{{if .Blank}}{{else}}{{money .Value}}{{end}}</td>{{end}}
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Logo retention</h2>
+<p class="footnote">Customer counts stay flat between anniversaries and are reduced by the churn rate at each renewal. Age 4 is the first anniversary. Blank means that anniversary is after Q4 2029.</p>
+<div class="table-wrap">
+  <table class="tri">
+    <thead>
+      <tr>
+        <th class="sticky">Cohort</th>
+        {{range .R.AgeHead}}<th class="num">Age {{.}}</th>{{end}}
+      </tr>
+    </thead>
+    <tbody>
+      {{range .R.Cohorts}}
+      <tr>
+        <td class="sticky">{{.Label}}</td>
+        {{range .Logos}}<td class="num">{{if .Blank}}{{else}}{{num1 .Value}}{{end}}</td>{{end}}
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+<div class="table-wrap" style="margin-top:0.7rem">
+  <table>
+    <thead><tr><th>Signing quarter</th><th class="num">Logos age 0</th><th class="num">Logos age 4</th><th class="num">Retention age 4</th><th class="num">NRR age 0 to 4</th><th class="num">GRR age 0 to 4</th><th class="num">First renewal</th><th class="num">Retention age 8</th></tr></thead>
+    <tbody>
+      {{range .R.Cohorts}}
+      <tr>
+        <td>{{.Label}}</td>
+        <td class="num">{{num1 .Logos0}}</td>
+        <td class="num">{{if .Has4}}{{num1 .Logos4}}{{end}}</td>
+        <td class="num">{{if .Has4}}{{pct0 .Ret4}}{{end}}</td>
+        <td class="num">{{if .Has4}}{{pct0 .NRR4}}{{end}}</td>
+        <td class="num">{{if .Has4}}{{pct0 .GRR4}}{{end}}</td>
+        <td class="num">{{if .Has4}}{{.RenewalYear}}{{end}}</td>
+        <td class="num">{{if .Has8}}{{pct0 .Ret8}}{{end}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+
+<h2>Deal-size segment triangles</h2>
+<p class="footnote">$10K–50K, $50K–100K, and $100K–200K each sign their own new ARR and age at the company NRR. Summed at age 0 they equal the company triangle. Their year-end totals, including each band's opening book, equal the bridge.</p>
+{{range .R.Segments}}
+<h2>{{.Name}}</h2>
+<div class="table-wrap">
+  <table class="tri">
+    <thead>
+      <tr>
+        <th class="sticky">Cohort</th>
+        {{range $.R.AgeHead}}<th class="num">Age {{.}}</th>{{end}}
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Rows}}
+      <tr>
+        <td class="sticky">{{.Label}}</td>
+        {{range .ARR}}<td class="num">{{if .Blank}}{{else}}{{money .Value}}{{end}}</td>{{end}}
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{end}}
+<div class="table-wrap" style="margin-top:0.7rem">
+  <table>
+    <thead><tr><th>Segment</th><th class="num">Opening</th><th class="num">FY2027</th><th class="num">FY2028</th><th class="num">FY2029</th></tr></thead>
+    <tbody>
+      {{range .R.Segments}}
+      <tr>
+        <td>{{.Name}}</td>
+        <td class="num">{{money .Opening}}</td>
+        {{range .YearEnd}}<td class="num">{{money .}}</td>{{end}}
+      </tr>
+      {{end}}
+      <tr class="total">
+        <td>Bridge ending ARR</td>
+        <td></td>
+        {{range .R.Years}}<td class="num">{{money .EndARR}}</td>{{end}}
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Recognized revenue</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Year</th><th class="num">Committed</th><th class="num">Overage</th><th class="num">Implementation</th><th class="num">Compute COGS</th><th class="num">Impl COGS</th></tr></thead>
+    <tbody>
+      {{range .R.Years}}
+      <tr><td>{{.Label}}</td><td class="num">{{money .CommitRev}}</td><td class="num">{{money .OverageRev}}</td><td class="num">{{money .ImplRev}}</td><td class="num">{{money .ComputeCOGS}}</td><td class="num">{{money .ImplCOGS}}</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{template "close" .}}
+{{end}}

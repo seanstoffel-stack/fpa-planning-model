@@ -1,0 +1,36 @@
+{{define "departments"}}
+{{template "open" .}}
+<h1>Departments</h1>
+<p class="lede">Department, group, reporting line, location, region, entity, currency and exchange rate. Filter the table with the region and entity lists. The driver column shows what each department's headcount is sized on.</p>
+<form class="inline" method="get" action="/departments">
+  <label class="field">Region
+    <select name="region" onchange="this.form.submit()">
+      <option value="">All regions</option>
+      <option {{if eq .FilterRegion "Americas"}}selected{{end}}>Americas</option>
+      <option {{if eq .FilterRegion "EMEA"}}selected{{end}}>EMEA</option>
+      <option {{if eq .FilterRegion "APAC"}}selected{{end}}>APAC</option>
+    </select>
+  </label>
+  <label class="field">Entity
+    <select name="entity" onchange="this.form.submit()">
+      <option value="">All entities</option>
+      {{range .Entities}}<option {{if eq . $.FilterEntity}}selected{{end}}>{{.}}</option>{{end}}
+    </select>
+  </label>
+</form>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Department</th><th>Group</th><th>Reporting line</th><th>Location</th><th>Region</th><th>Entity</th><th>Currency</th><th class="num">Exchange rate to USD</th><th>Driver</th><th class="num">Share</th></tr></thead>
+    <tbody>
+      {{range .Depts}}
+      <tr>
+        <td>{{.Name}}</td><td>{{.Group}}</td><td>{{.Line}}</td><td>{{.Location}}</td>
+        <td>{{.Region}}</td><td>{{.Entity}}</td><td>{{.Currency}}</td><td class="num">{{fx .FX}}</td>
+        <td>{{driver .Key}}</td><td class="num">{{pct0 .Share}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{template "close" .}}
+{{end}}

@@ -1,0 +1,32 @@
+{{define "monthly"}}
+{{template "open" .}}
+<h1>FY2027 monthly</h1>
+<p class="lede">January through December 2027, from the same monthly engine as the annual Full P&amp;L. The twelve months of EBITDA sum to the FY2027 EBITDA.</p>
+<div class="table-wrap">
+  <table class="tri months">
+    <thead>
+      <tr>
+        <th class="sticky">Line</th>
+        {{range $i, $m := .R.Months}}{{if lt $i 12}}<th class="num">{{$m.Label}}</th>{{end}}{{end}}
+        <th class="num">FY2027</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="sticky">Hardware</td>{{range $i, $m := .R.Months}}{{if lt $i 12}}<td class="num">{{money $m.HWRev}}</td>{{end}}{{end}}<td class="num">{{money (index .R.Years 0).HardwareRev}}</td></tr>
+      <tr><td class="sticky">Committed</td>{{range $i, $m := .R.Months}}{{if lt $i 12}}<td class="num">{{money $m.Commit}}</td>{{end}}{{end}}<td class="num">{{money (index .R.Years 0).CommitRev}}</td></tr>
+      <tr><td class="sticky">Overage</td>{{range $i, $m := .R.Months}}{{if lt $i 12}}<td class="num">{{money $m.Ovg}}</td>{{end}}{{end}}<td class="num">{{money (index .R.Years 0).OverageRev}}</td></tr>
+      <tr><td class="sticky">Implementation</td>{{range $i, $m := .R.Months}}{{if lt $i 12}}<td class="num">{{money $m.Impl}}</td>{{end}}{{end}}<td class="num">{{money (index .R.Years 0).ImplRev}}</td></tr>
+      <tr class="total"><td class="sticky">Revenue</td>{{range $i, $m := .R.Months}}{{if lt $i 12}}<td class="num">{{money $m.TotalRev}}</td>{{end}}{{end}}<td class="num">{{money (index .R.Years 0).TotalRev}}</td></tr>
+      <tr><td class="sticky">COGS</td>{{range $i, $m := .R.Months}}{{if lt $i 12}}<td class="num">{{money $m.TotalCOGS}}</td>{{end}}{{end}}<td class="num">{{money (index .R.Years 0).TotalCOGS}}</td></tr>
+      <tr class="total"><td class="sticky">Gross profit</td>{{range $i, $m := .R.Months}}{{if lt $i 12}}<td class="num">{{money $m.GP}}</td>{{end}}{{end}}<td class="num">{{money (index .R.Years 0).TotalGP}}</td></tr>
+      <tr><td class="sticky">Gross margin</td>{{range $i, $m := .R.Months}}{{if lt $i 12}}<td class="num">{{pct1 $m.GM}}</td>{{end}}{{end}}<td class="num">{{pct1 (index .R.Years 0).TotalGM}}</td></tr>
+      <tr><td class="sticky">Opex</td>{{range $i, $m := .R.Months}}{{if lt $i 12}}<td class="num">{{money $m.Opex}}</td>{{end}}{{end}}<td class="num">{{money (index .R.Years 0).Opex}}</td></tr>
+      <tr class="total"><td class="sticky">EBITDA</td>{{range $i, $m := .R.Months}}{{if lt $i 12}}<td class="num">{{money $m.EBITDA}}</td>{{end}}{{end}}<td class="num">{{money (index .R.Years 0).EBITDA}}</td></tr>
+      <tr><td class="sticky">D&amp;A</td>{{range $i, $m := .R.Months}}{{if lt $i 12}}<td class="num">{{money $m.DA}}</td>{{end}}{{end}}<td class="num">{{money (index .R.Years 0).DA}}</td></tr>
+      <tr><td class="sticky">Headcount</td>{{range $i, $m := .R.Months}}{{if lt $i 12}}<td class="num">{{num $m.Headcount}}</td>{{end}}{{end}}<td class="num">{{num (index .R.Years 0).Headcount}}</td></tr>
+      <tr><td class="sticky">Planned hires</td>{{range $i, $m := .R.Months}}{{if lt $i 12}}<td class="num">{{num $m.Hires}}</td>{{end}}{{end}}<td></td></tr>
+    </tbody>
+  </table>
+</div>
+{{template "close" .}}
+{{end}}

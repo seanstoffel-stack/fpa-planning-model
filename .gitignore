@@ -1,0 +1,6 @@
+/data/
+/plan
+/server
+*.db
+.env
+*.exe

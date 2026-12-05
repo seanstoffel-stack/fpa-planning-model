@@ -1,0 +1,28 @@
+{{define "hardware"}}
+{{template "open" .}}
+<h1>Hardware</h1>
+<p class="lede">Landed cost for each model, then the accuracy-weighted allocation of units. Months 10–11 are filled at {{pct0 .R.In.FillRate}} of planned orders. Shortfalls are not moved between regions: a Model C shortfall in the EU is not filled from US supply.</p>
+<h2>Landed cost</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Model</th><th class="num">FOB cost, China</th><th class="num">FOB cost, Korea</th><th class="num">Landed cost, China</th><th class="num">Landed cost, Korea excluding setup</th><th class="num">Allocated units</th><th class="num">Net selling price revenue</th><th class="num">China gross margin</th></tr></thead>
+    <tbody>
+      {{range $i, $m := .Models}}
+      <tr>
+        <td>{{$m}}</td>
+        <td class="num">{{price (index $.R.FOBChina $i)}}</td>
+        <td class="num">{{price (index $.R.FOBKorea $i)}}</td>
+        <td class="num">{{price (index $.R.LandedChina $i)}}</td>
+        <td class="num">{{price (index $.R.LandedKoreaEx $i)}}</td>
+        <td class="num">{{num (index $.R.UnitsBySKU $i)}}</td>
+        <td class="num">{{money (index $.R.RevBySKU $i)}}</td>
+        <td class="num">{{pct3 (index $.R.GMBySKU $i)}}</td>
+      </tr>
+      {{end}}
+      <tr class="total"><td>Company</td><td></td><td></td><td></td><td></td><td class="num">{{num .R.AllocatedUnits}}</td><td class="num">{{money .R.Revenue}}</td><td class="num">{{pct3 .R.ChinaGM}}</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="footnote">Setup per unit on this allocation is {{price .R.SetupPerUnit}}. Breakeven excluding setup {{pct3 .R.BreakevenEx}}, fully loaded {{pct3 .R.BreakevenFull}}. Extra-lead cash {{money .R.ExtraLeadCash}}. Setup cash, separate, {{money .R.SetupCash}}.</p>
+{{template "close" .}}
+{{end}}

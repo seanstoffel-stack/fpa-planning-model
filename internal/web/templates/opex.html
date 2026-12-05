@@ -1,0 +1,26 @@
+{{define "opex"}}
+{{template "open" .}}
+<h1>Opex</h1>
+<p class="lede">The ledger rolls up by reporting line, region, entity, group, and department. Each view adds up to the same total. D&amp;A is outside this total.</p>
+<h2>By external reporting line</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Line</th><th class="num">FY2027</th><th class="num">FY2028</th><th class="num">FY2029</th></tr></thead>
+  <tbody>{{range .R.OpexByLine}}<tr><td>{{.Key}}</td>{{range .Opex}}<td class="num">{{money .}}</td>{{end}}</tr>{{end}}</tbody>
+</table></div>
+<h2>By region</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Region</th><th class="num">FY2027</th><th class="num">FY2028</th><th class="num">FY2029</th></tr></thead>
+  <tbody>{{range .R.OpexByRegion}}<tr><td>{{.Key}}</td>{{range .Opex}}<td class="num">{{money .}}</td>{{end}}</tr>{{end}}</tbody>
+</table></div>
+<h2>By entity</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Entity</th><th class="num">FY2027</th><th class="num">FY2028</th><th class="num">FY2029</th></tr></thead>
+  <tbody>{{range .R.OpexByEntity}}<tr><td>{{.Key}}</td>{{range .Opex}}<td class="num">{{money .}}</td>{{end}}</tr>{{end}}</tbody>
+</table></div>
+<h2>By department</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Department</th><th class="num">FY2027</th><th class="num">FY2028</th><th class="num">FY2029</th></tr></thead>
+  <tbody>{{range .R.OpexByDept}}<tr><td>{{.Key}}</td>{{range .Opex}}<td class="num">{{money .}}</td>{{end}}</tr>{{end}}</tbody>
+</table></div>
+{{template "close" .}}
+{{end}}

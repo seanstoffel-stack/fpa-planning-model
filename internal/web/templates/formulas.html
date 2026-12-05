@@ -1,0 +1,16 @@
+{{define "formulas"}}
+{{template "open" .}}
+<h1>How figures are calculated</h1>
+<p class="lede">Each line is a figure on these screens and how it is calculated. Change an input and the same logic runs again.</p>
+<div class="table-wrap">
+  <table class="prose">
+    <thead><tr><th>Figure</th><th>How it is calculated</th></tr></thead>
+    <tbody>
+      {{range .R.Formulas}}
+      <tr><td>{{.Output}}</td><td>{{.Plain}}</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{template "close" .}}
+{{end}}
